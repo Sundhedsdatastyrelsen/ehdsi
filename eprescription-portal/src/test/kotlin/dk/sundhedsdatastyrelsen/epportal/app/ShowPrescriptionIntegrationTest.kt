@@ -63,7 +63,7 @@ class ShowPrescriptionIntegrationTest {
     private fun searchForPatientRef(cookie: String): String {
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
         val resp = client.newCall(
-            Request.Builder().url("$baseUrl/find-patient/search").post(form).header("Cookie", cookie).build()
+            Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form).header("Cookie", cookie).build()
         ).execute()
         assertEquals(200, resp.code)
         return Regex("/prescriptions\\?patient-ref=([0-9a-f-]+)").find(resp.body.string())!!.groupValues[1]

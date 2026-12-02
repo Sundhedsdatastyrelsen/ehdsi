@@ -73,7 +73,7 @@ class FindPatientIntegrationTest {
     fun `unauthenticated htmx request is told to redirect to home with an error`() {
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
+            .url("$baseUrl/find-patient?fragment=search")
             .post(form)
             .header("HX-Request", "true")
             .build()
@@ -85,7 +85,7 @@ class FindPatientIntegrationTest {
     @Test
     fun `unauthenticated non-htmx request is a plain 401`() {
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
-        val req = Request.Builder().url("$baseUrl/find-patient/search").post(form).build()
+        val req = Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form).build()
         val resp = client.newCall(req).execute()
         assertEquals(401, resp.code)
         assertEquals(null, resp.headers["HX-Redirect"])
@@ -100,7 +100,7 @@ class FindPatientIntegrationTest {
     private fun searchWithHeaders(vararg headers: Pair<String, String>): Int {
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
+            .url("$baseUrl/find-patient?fragment=search")
             .post(form)
             .header("Cookie", loginCookieHeader())
             .apply { headers.forEach { (k, v) -> header(k, v) } }
@@ -145,7 +145,7 @@ class FindPatientIntegrationTest {
     fun `find-patient fields fragment for DK contains its field`() {
         val cookieHeader = loginCookieHeader()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/fields?country=DK")
+            .url("$baseUrl/find-patient?fragment=fields&country=DK")
             .get()
             .header("Cookie", cookieHeader)
             .build()
@@ -161,7 +161,7 @@ class FindPatientIntegrationTest {
     fun `find-patient fields fragment without a country has no fields but clears the results`() {
         val cookieHeader = loginCookieHeader()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/fields?country=")
+            .url("$baseUrl/find-patient?fragment=fields&country=")
             .get()
             .header("Cookie", cookieHeader)
             .build()
@@ -176,7 +176,7 @@ class FindPatientIntegrationTest {
     fun `find-patient fields fragment for unknown country is a 400`() {
         val cookieHeader = loginCookieHeader()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/fields?country=SE")
+            .url("$baseUrl/find-patient?fragment=fields&country=SE")
             .get()
             .header("Cookie", cookieHeader)
             .build()
@@ -189,7 +189,7 @@ class FindPatientIntegrationTest {
         val cookieHeader = loginCookieHeader()
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
+            .url("$baseUrl/find-patient?fragment=search")
             .post(form)
             .header("Cookie", cookieHeader)
             .build()
@@ -209,7 +209,7 @@ class FindPatientIntegrationTest {
     private fun validate(cookieHeader: String, vararg params: Pair<String, String>): Response {
         val form = FormBody.Builder().apply { params.forEach { (k, v) -> add(k, v) } }.build()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/validate")
+            .url("$baseUrl/find-patient?fragment=validate")
             .post(form)
             .header("Cookie", cookieHeader)
             .build()
@@ -262,7 +262,7 @@ class FindPatientIntegrationTest {
         val cookieHeader = loginCookieHeader()
         val form = FormBody.Builder().add("country", "DK").add("id.0", "abc").build()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
+            .url("$baseUrl/find-patient?fragment=search")
             .post(form)
             .header("Cookie", cookieHeader)
             .build()
@@ -279,7 +279,7 @@ class FindPatientIntegrationTest {
         val cookieHeader = loginCookieHeader()
         val form = FormBody.Builder().add("country", "FI").add("id.0", "").build()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
+            .url("$baseUrl/find-patient?fragment=search")
             .post(form)
             .header("Cookie", cookieHeader)
             .build()
@@ -293,7 +293,7 @@ class FindPatientIntegrationTest {
         val cookieHeader = loginCookieHeader()
         val form = FormBody.Builder().add("country", "DK").add("id.0", "<script>").build()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
+            .url("$baseUrl/find-patient?fragment=search")
             .post(form)
             .header("Cookie", cookieHeader)
             .build()

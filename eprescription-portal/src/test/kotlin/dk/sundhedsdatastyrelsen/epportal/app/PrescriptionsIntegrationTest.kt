@@ -62,7 +62,7 @@ class PrescriptionsIntegrationTest {
     private fun searchForPatientRef(cookieHeader: String): String {
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
         val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
+            .url("$baseUrl/find-patient?fragment=search")
             .post(form)
             .header("Cookie", cookieHeader)
             .build()
@@ -95,7 +95,7 @@ class PrescriptionsIntegrationTest {
 
         val resp = getPrescriptions(cookieHeader, "?patient-ref=$patientRef")
         assertEquals(200, resp.code)
-        assertContains(resp.body.string(), "/prescriptions?patient-ref=$patientRef&fragment=list")
+        assertContains(resp.body.string(), "/prescriptions?fragment=list&patient-ref=$patientRef")
     }
 
     @Test
@@ -103,7 +103,7 @@ class PrescriptionsIntegrationTest {
         val cookieHeader = loginCookieHeader()
         val patientRef = searchForPatientRef(cookieHeader)
 
-        val resp = getPrescriptions(cookieHeader, "?patient-ref=$patientRef&fragment=list")
+        val resp = getPrescriptions(cookieHeader, "?fragment=list&patient-ref=$patientRef")
         assertEquals(200, resp.code)
         val body = resp.body.string()
         assertContains(body, "Diazepam")
