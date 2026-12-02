@@ -5,7 +5,7 @@
 
     <#-- Show a spinner while we wait for the prescriptions to arrive. -->
     <div
-      hx-get="/prescriptions/list?patient-ref=${patientRef?url}"
+      hx-get="/prescriptions?patient-ref=${patientRef?url}&fragment=list"
       hx-trigger="load"
       hx-swap="outerHTML"
       hx-indicator="#prescriptions-spinner"

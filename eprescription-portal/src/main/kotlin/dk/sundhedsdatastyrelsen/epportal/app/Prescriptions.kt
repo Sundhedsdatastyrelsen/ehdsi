@@ -32,12 +32,9 @@ object Prescriptions {
         val handlers = Handlers(auth, prescriptionList, documents, cdaDisplay)
         // Responses contain patient data and should not be cached
         routes.before("/prescriptions*") { ctx -> ctx.header("Cache-Control", "no-store") }
-        routes.get("/prescriptions", handlers::list)
-        routes.get("/prescriptions/list", handlers::listTable)
-        // Single-prescription routes also contain patient data and should not be cached.
-        routes.before("/prescription*") { ctx -> ctx.header("Cache-Control", "no-store") }
-        routes.get("/prescription/{documentId}", handlers::show)
-        routes.get("/prescription/{documentId}/display", handlers::display)
+        routes.get("/prescriptions", withPartials(handlers::list, "list" to handlers::listTable))
+        routes.get("/prescriptions/{documentId}", handlers::show)
+        routes.get("/prescriptions/{documentId}/display", handlers::display)
     }
 
     private class Handlers(
@@ -164,7 +161,7 @@ object Prescriptions {
             }
 
             ctx.render(
-                "show-prescription.ftlh",
+                "prescriptions/show.ftlh",
                 mapOf(
                     "documentId" to ctx.pathParam("documentId"),
                     "patientRef" to patientRef,

@@ -79,9 +79,9 @@ class PrescriptionsIntegrationTest {
         assertEquals("/?error=not-authorized", resp.headers["Location"])
     }
 
-    private fun getPrescriptions(cookieHeader: String, query: String, path: String = "/prescriptions"): Response {
+    private fun getPrescriptions(cookieHeader: String, query: String): Response {
         val req = Request.Builder()
-            .url("$baseUrl$path$query")
+            .url("$baseUrl/prescriptions$query")
             .get()
             .header("Cookie", cookieHeader)
             .build()
@@ -95,7 +95,7 @@ class PrescriptionsIntegrationTest {
 
         val resp = getPrescriptions(cookieHeader, "?patient-ref=$patientRef")
         assertEquals(200, resp.code)
-        assertContains(resp.body.string(), "/prescriptions/list?patient-ref=$patientRef")
+        assertContains(resp.body.string(), "/prescriptions?patient-ref=$patientRef&fragment=list")
     }
 
     @Test
@@ -103,12 +103,18 @@ class PrescriptionsIntegrationTest {
         val cookieHeader = loginCookieHeader()
         val patientRef = searchForPatientRef(cookieHeader)
 
-        val resp = getPrescriptions(cookieHeader, "?patient-ref=$patientRef", "/prescriptions/list")
+        val resp = getPrescriptions(cookieHeader, "?patient-ref=$patientRef&fragment=list")
         assertEquals(200, resp.code)
         val body = resp.body.string()
         assertContains(body, "Diazepam")
         assertContains(body, "N02BE01")
         assertContains(body, "Ja, generisk")
+    }
+
+    @Test
+    fun `prescriptions page with an unknown fragment is a bad request`() {
+        val resp = getPrescriptions(loginCookieHeader(), "?fragment=nope")
+        assertEquals(400, resp.code)
     }
 
     @Test

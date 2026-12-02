@@ -1,4 +1,4 @@
-<#import "layout.ftlh" as layout>
+<#import "../layout.ftlh" as layout>
 <@layout.page title="Recept">
   <div class="mt-10 mx-auto">
     <#if patientRef??>
@@ -11,7 +11,7 @@
            box-content keeps the border out of the height the script sets. -->
       <iframe
         id="prescription"
-        src="/prescription/${documentId?url}/display?patient-ref=${patientRef?url}&home-community-id=${homeCommunityId?url}&repository-unique-id=${repositoryUniqueId?url}"
+        src="/prescriptions/${documentId?url}/display?patient-ref=${patientRef?url}&home-community-id=${homeCommunityId?url}&repository-unique-id=${repositoryUniqueId?url}"
         title="Recept"
         sandbox="allow-same-origin"
         class="block w-full border box-content"
