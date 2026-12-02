@@ -35,10 +35,10 @@ object FindPatient {
         val handlers = Handlers(auth, masks, client, clock)
         // Responses contain patient data (e.g., id) and should not be cached
         routes.before("/find-patient*") { ctx -> ctx.header("Cache-Control", "no-store") }
-        routes.get("/find-patient", withPartials(handlers::page, "fields" to handlers::fields))
+        routes.get("/find-patient", withHtmxFragments(handlers::page, "fields" to handlers::fields))
         routes.post(
             "/find-patient",
-            withPartials(null, "validate" to handlers::validateField, "search" to handlers::search),
+            withHtmxFragments(null, "validate" to handlers::validateField, "search" to handlers::search),
         )
     }
 
