@@ -13,13 +13,13 @@ import io.javalin.http.NotFoundResponse
 fun withHtmxFragments(page: ((Context) -> Unit)?, vararg fragments: Pair<String, (Context) -> Unit>): Handler {
     val byName = fragments.toMap()
     return Handler { ctx ->
-        val fragment = ctx.queryParam("fragment")
-        if (fragment == null) {
+        val fragmentName = ctx.queryParam("fragment")
+        if (fragmentName == null) {
             if (page == null) throw NotFoundResponse("Missing fragment")
             page(ctx)
         } else {
-            val partial = byName[fragment] ?: throw NotFoundResponse("Unknown fragment")
-            partial(ctx)
+            val fragment = byName[fragmentName] ?: throw NotFoundResponse("Unknown fragment")
+            fragment(ctx)
         }
     }
 }
