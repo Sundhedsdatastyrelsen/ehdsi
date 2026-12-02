@@ -20,7 +20,7 @@
         data-bwignore="true" <#-- bitwarden -->
         <#if field.mandatory>required</#if>
         <#-- A change triggers a validation -->
-        hx-post="/find-patient/validate"
+        hx-post="/find-patient?fragment=validate"
         hx-vals='{"field": "${field.index}"}'
         hx-target="#id-${field.index}-error"
       />
