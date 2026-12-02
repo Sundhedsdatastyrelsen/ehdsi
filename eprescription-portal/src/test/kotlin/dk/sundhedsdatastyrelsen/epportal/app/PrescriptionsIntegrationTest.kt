@@ -112,9 +112,9 @@ class PrescriptionsIntegrationTest {
     }
 
     @Test
-    fun `prescriptions page with an unknown fragment is a bad request`() {
+    fun `prescriptions page with an unknown fragment is not found`() {
         val resp = getPrescriptions(loginCookieHeader(), "?fragment=nope")
-        assertEquals(400, resp.code)
+        assertEquals(404, resp.code)
     }
 
     @Test
