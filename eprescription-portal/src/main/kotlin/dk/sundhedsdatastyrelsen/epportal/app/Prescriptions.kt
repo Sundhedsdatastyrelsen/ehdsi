@@ -174,28 +174,7 @@ object Prescriptions {
         /** The prescription rendered by the CDA display tool, a complete HTML document for the iframe. */
         fun display(ctx: Context) {
             val principal = auth.require(ctx)
-            val patientRefParam = ctx.queryParam("patient-ref")
-            val homeCommunityId = ctx.queryParam("home-community-id")
-            val repositoryUniqueId = ctx.queryParam("repository-unique-id")
-
-            if (patientRefParam == null || homeCommunityId == null || repositoryUniqueId == null) {
-                throw NotFoundResponse("Prescription not found")
-            }
-
-            val patientRef = patientRefParam.ifEmpty { null } ?: throw NotFoundResponse("Invalid patient reference.")
-
-            val patientDemographics = PatientRefs.resolve(ctx, principal, patientRef)
-                ?: throw NotFoundResponse("Could not locate patient session, please search again.")
-
-            val cda = documents.retrieveDocument(
-                PrescriptionDocumentClient.Params(
-                    patientDemographics.countryCode,
-                    patientDemographics.patientIds.first(),
-                    homeCommunityId,
-                    repositoryUniqueId,
-                    ctx.pathParam("documentId"),
-                )
-            ) ?: throw NotFoundResponse("Prescription not found")
+            val cda = retrieveDocument(ctx, principal, documents)
 
             // Content security policy: tell the browser not to allow any network requests from the rendered html, and
             // only to display the html on the same origin as the rest of the portal.
@@ -205,5 +184,33 @@ object Prescriptions {
             )
             ctx.html(cdaDisplay.toHtml(cda))
         }
+    }
+
+    /**
+     * The prescription document of a request: the `documentId` path parameter, and the query parameters `patient-ref`,
+     * `home-community-id` and `repository-unique-id` that say where it is. Throws [NotFoundResponse] if any is missing,
+     * the patient ref isn't the user's, or there is no such document.
+     */
+    fun retrieveDocument(ctx: Context, principal: Principal, documents: PrescriptionDocumentClient): String {
+        val patientRef = ctx.queryParam("patient-ref")?.ifEmpty { null }
+        val homeCommunityId = ctx.queryParam("home-community-id")
+        val repositoryUniqueId = ctx.queryParam("repository-unique-id")
+
+        if (patientRef == null || homeCommunityId == null || repositoryUniqueId == null) {
+            throw NotFoundResponse("Prescription not found")
+        }
+
+        val patientDemographics = PatientRefs.resolve(ctx, principal, patientRef)
+            ?: throw NotFoundResponse("Could not locate patient session, please search again.")
+
+        return documents.retrieveDocument(
+            PrescriptionDocumentClient.Params(
+                patientDemographics.countryCode,
+                patientDemographics.patientIds.first(),
+                homeCommunityId,
+                repositoryUniqueId,
+                ctx.pathParam("documentId"),
+            )
+        ) ?: throw NotFoundResponse("Prescription not found")
     }
 }
