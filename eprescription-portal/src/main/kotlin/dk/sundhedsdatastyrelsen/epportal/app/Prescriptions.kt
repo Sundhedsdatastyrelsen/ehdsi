@@ -28,12 +28,20 @@ object Prescriptions {
         prescriptionList: PrescriptionListClient,
         documents: PrescriptionDocumentClient,
         cdaDisplay: CdaDisplayTransformer,
+        /** Shows the dispensation panel next to the prescription, and serves its fragments, see [Dispensations]. */
+        dispensation: Dispensations.Fragments? = null,
     ) {
-        val handlers = Handlers(auth, prescriptionList, documents, cdaDisplay)
+        val handlers = Handlers(auth, prescriptionList, documents, cdaDisplay, dispensation != null)
         // Responses contain patient data and should not be cached
         routes.before("/prescriptions*") { ctx -> ctx.header("Cache-Control", "no-store") }
         routes.get("/prescriptions", withHtmxFragments(handlers::list, "list" to handlers::listTable))
-        routes.get("/prescriptions/{documentId}", handlers::show)
+        routes.get(
+            "/prescriptions/{documentId}",
+            withHtmxFragments(handlers::show, *dispensation?.get.orEmpty().toTypedArray()),
+        )
+        if (dispensation != null) {
+            routes.post("/prescriptions/{documentId}", withHtmxFragments(null, *dispensation.post.toTypedArray()))
+        }
         routes.get("/prescriptions/{documentId}/display", handlers::display)
     }
 
@@ -42,6 +50,7 @@ object Prescriptions {
         private val prescriptionList: PrescriptionListClient,
         private val documents: PrescriptionDocumentClient,
         private val cdaDisplay: CdaDisplayTransformer,
+        private val dispensationEnabled: Boolean,
     ) {
         private val utcDateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ISO_INSTANT
 
@@ -167,6 +176,7 @@ object Prescriptions {
                     "patientRef" to patientRef,
                     "homeCommunityId" to homeCommunityId,
                     "repositoryUniqueId" to repositoryUniqueId,
+                    "dispensationEnabled" to dispensationEnabled,
                 ),
             )
         }
@@ -174,28 +184,7 @@ object Prescriptions {
         /** The prescription rendered by the CDA display tool, a complete HTML document for the iframe. */
         fun display(ctx: Context) {
             val principal = auth.require(ctx)
-            val patientRefParam = ctx.queryParam("patient-ref")
-            val homeCommunityId = ctx.queryParam("home-community-id")
-            val repositoryUniqueId = ctx.queryParam("repository-unique-id")
-
-            if (patientRefParam == null || homeCommunityId == null || repositoryUniqueId == null) {
-                throw NotFoundResponse("Prescription not found")
-            }
-
-            val patientRef = patientRefParam.ifEmpty { null } ?: throw NotFoundResponse("Invalid patient reference.")
-
-            val patientDemographics = PatientRefs.resolve(ctx, principal, patientRef)
-                ?: throw NotFoundResponse("Could not locate patient session, please search again.")
-
-            val cda = documents.retrieveDocument(
-                PrescriptionDocumentClient.Params(
-                    patientDemographics.countryCode,
-                    patientDemographics.patientIds.first(),
-                    homeCommunityId,
-                    repositoryUniqueId,
-                    ctx.pathParam("documentId"),
-                )
-            ) ?: throw NotFoundResponse("Prescription not found")
+            val cda = retrieveDocument(ctx, principal, documents)
 
             // Content security policy: tell the browser not to allow any network requests from the rendered html, and
             // only to display the html on the same origin as the rest of the portal.
@@ -205,5 +194,33 @@ object Prescriptions {
             )
             ctx.html(cdaDisplay.toHtml(cda))
         }
+    }
+
+    /**
+     * The prescription document of a request: the `documentId` path parameter, and the query parameters `patient-ref`,
+     * `home-community-id` and `repository-unique-id` that say where it is. Throws [NotFoundResponse] if any is missing,
+     * the patient ref isn't the user's, or there is no such document.
+     */
+    fun retrieveDocument(ctx: Context, principal: Principal, documents: PrescriptionDocumentClient): String {
+        val patientRef = ctx.queryParam("patient-ref")?.ifEmpty { null }
+        val homeCommunityId = ctx.queryParam("home-community-id")
+        val repositoryUniqueId = ctx.queryParam("repository-unique-id")
+
+        if (patientRef == null || homeCommunityId == null || repositoryUniqueId == null) {
+            throw NotFoundResponse("Prescription not found")
+        }
+
+        val patientDemographics = PatientRefs.resolve(ctx, principal, patientRef)
+            ?: throw NotFoundResponse("Could not locate patient session, please search again.")
+
+        return documents.retrieveDocument(
+            PrescriptionDocumentClient.Params(
+                patientDemographics.countryCode,
+                patientDemographics.patientIds.first(),
+                homeCommunityId,
+                repositoryUniqueId,
+                ctx.pathParam("documentId"),
+            )
+        ) ?: throw NotFoundResponse("Prescription not found")
     }
 }

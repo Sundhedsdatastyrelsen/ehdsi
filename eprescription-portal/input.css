@@ -29,6 +29,11 @@
     @apply disabled:opacity-60 disabled:cursor-not-allowed;
   }
 
+  /* Goes back a step, next to the blue-button that goes forward */
+  .grey-button {
+    @apply bg-gray-200 text-foreground hover:bg-gray-300 active:bg-gray-400 px-3.5 py-1 cursor-pointer;
+  }
+
   .text-input,
   .select-input {
     @apply bg-white border border-gray-900 px-3 py-1.5 w-full hover:border-black focus:outline-2;
