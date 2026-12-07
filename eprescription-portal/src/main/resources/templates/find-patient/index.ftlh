@@ -4,8 +4,8 @@
        form post, so that reloading the page neither asks to resubmit the form nor sends a new XCPD query. -->
   <form
     method="post"
-    action="/find-patient/search"
-    hx-post="/find-patient/search"
+    action="/find-patient?fragment=search"
+    hx-post="/find-patient?fragment=search"
     hx-target="#search-results"
     hx-disable="find button[type=submit]"
     hx-sync="drop" <#-- do nothing if a country change request is in-flight -->
@@ -21,7 +21,7 @@
         id="country"
         name="country"
         autocomplete="off" <#-- stops the browser from restoring the selection on reload -->
-        hx-get="/find-patient/fields"
+        hx-get="/find-patient?fragment=fields"
         hx-include="this"
         hx-target="#search-fields"
         hx-indicator="#search-fields-spinner"

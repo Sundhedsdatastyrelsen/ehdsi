@@ -5,8 +5,8 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
 import dk.sundhedsdatastyrelsen.epportal.TestUtils
 import dk.sundhedsdatastyrelsen.epportal.patient.DummyPatientSearchClient
-import dk.sundhedsdatastyrelsen.epportal.prescriptions.DummyPrescriptionListClient
 import dk.sundhedsdatastyrelsen.epportal.prescriptions.DummyPrescriptionDocumentClient
+import dk.sundhedsdatastyrelsen.epportal.prescriptions.DummyPrescriptionListClient
 import dk.sundhedsdatastyrelsen.epportal.testMasks
 import dk.sundhedsdatastyrelsen.epportal.withoutConnectionReuse
 import io.javalin.Javalin
@@ -31,18 +31,16 @@ class FindPatientIntegrationTest {
 
     @BeforeEach
     fun setup() {
-        client = OkHttpClient.Builder()
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .withoutConnectionReuse()
-            .build()
+        client =
+            OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).withoutConnectionReuse().build()
 
         val port = TestUtils.randomFreePort()
         app = WebApp.createApp(
             WebApp.Config(port),
             LocalAuth("0101019999"),
             testMasks(),
-            DummyPatientSearchClient(), DummyPrescriptionListClient(),
+            DummyPatientSearchClient(),
+            DummyPrescriptionListClient(),
             DummyPrescriptionDocumentClient(),
             TestUtils.cdaDisplay,
             Clock.System
@@ -72,10 +70,7 @@ class FindPatientIntegrationTest {
     @Test
     fun `unauthenticated htmx request is told to redirect to home with an error`() {
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
-            .post(form)
-            .header("HX-Request", "true")
+        val req = Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form).header("HX-Request", "true")
             .build()
         val resp = client.newCall(req).execute()
         assertEquals(401, resp.code)
@@ -85,7 +80,7 @@ class FindPatientIntegrationTest {
     @Test
     fun `unauthenticated non-htmx request is a plain 401`() {
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
-        val req = Request.Builder().url("$baseUrl/find-patient/search").post(form).build()
+        val req = Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form).build()
         val resp = client.newCall(req).execute()
         assertEquals(401, resp.code)
         assertEquals(null, resp.headers["HX-Redirect"])
@@ -99,12 +94,8 @@ class FindPatientIntegrationTest {
 
     private fun searchWithHeaders(vararg headers: Pair<String, String>): Int {
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
-            .post(form)
-            .header("Cookie", loginCookieHeader())
-            .apply { headers.forEach { (k, v) -> header(k, v) } }
-            .build()
+        val req = Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form)
+            .header("Cookie", loginCookieHeader()).apply { headers.forEach { (k, v) -> header(k, v) } }.build()
         return client.newCall(req).execute().code
     }
 
@@ -144,11 +135,8 @@ class FindPatientIntegrationTest {
     @Test
     fun `find-patient fields fragment for DK contains its field`() {
         val cookieHeader = loginCookieHeader()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/fields?country=DK")
-            .get()
-            .header("Cookie", cookieHeader)
-            .build()
+        val req = Request.Builder().url("$baseUrl/find-patient?fragment=fields&country=DK").get()
+            .header("Cookie", cookieHeader).build()
         val resp = client.newCall(req).execute()
         assertEquals(200, resp.code)
         val body = resp.body.string()
@@ -160,11 +148,9 @@ class FindPatientIntegrationTest {
     @Test
     fun `find-patient fields fragment without a country has no fields but clears the results`() {
         val cookieHeader = loginCookieHeader()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/fields?country=")
-            .get()
-            .header("Cookie", cookieHeader)
-            .build()
+        val req =
+            Request.Builder().url("$baseUrl/find-patient?fragment=fields&country=").get().header("Cookie", cookieHeader)
+                .build()
         val resp = client.newCall(req).execute()
         assertEquals(200, resp.code)
         val body = resp.body.string()
@@ -175,11 +161,8 @@ class FindPatientIntegrationTest {
     @Test
     fun `find-patient fields fragment for unknown country is a 400`() {
         val cookieHeader = loginCookieHeader()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/fields?country=SE")
-            .get()
-            .header("Cookie", cookieHeader)
-            .build()
+        val req = Request.Builder().url("$baseUrl/find-patient?fragment=fields&country=SE").get()
+            .header("Cookie", cookieHeader).build()
         val resp = client.newCall(req).execute()
         assertEquals(400, resp.code)
     }
@@ -188,11 +171,9 @@ class FindPatientIntegrationTest {
     fun `searching DK with a valid id returns the patient and the fields`() {
         val cookieHeader = loginCookieHeader()
         val form = FormBody.Builder().add("country", "DK").add("id.0", "010101-1234").build()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
-            .post(form)
-            .header("Cookie", cookieHeader)
-            .build()
+        val req =
+            Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form).header("Cookie", cookieHeader)
+                .build()
         val resp = client.newCall(req).execute()
         assertEquals(200, resp.code)
         assertEquals("no-store", resp.headers["Cache-Control"])
@@ -208,11 +189,9 @@ class FindPatientIntegrationTest {
 
     private fun validate(cookieHeader: String, vararg params: Pair<String, String>): Response {
         val form = FormBody.Builder().apply { params.forEach { (k, v) -> add(k, v) } }.build()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/validate")
-            .post(form)
-            .header("Cookie", cookieHeader)
-            .build()
+        val req =
+            Request.Builder().url("$baseUrl/find-patient?fragment=validate").post(form).header("Cookie", cookieHeader)
+                .build()
         return client.newCall(req).execute()
     }
 
@@ -261,11 +240,9 @@ class FindPatientIntegrationTest {
     fun `searching DK with an invalid id shows a format error`() {
         val cookieHeader = loginCookieHeader()
         val form = FormBody.Builder().add("country", "DK").add("id.0", "abc").build()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
-            .post(form)
-            .header("Cookie", cookieHeader)
-            .build()
+        val req =
+            Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form).header("Cookie", cookieHeader)
+                .build()
         val resp = client.newCall(req).execute()
         assertEquals(422, resp.code)
         assertEquals("no-store", resp.headers["Cache-Control"])
@@ -278,11 +255,9 @@ class FindPatientIntegrationTest {
     fun `searching FI with a blank id shows the form-level error`() {
         val cookieHeader = loginCookieHeader()
         val form = FormBody.Builder().add("country", "FI").add("id.0", "").build()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
-            .post(form)
-            .header("Cookie", cookieHeader)
-            .build()
+        val req =
+            Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form).header("Cookie", cookieHeader)
+                .build()
         val resp = client.newCall(req).execute()
         assertEquals(422, resp.code)
         assertContains(resp.body.string(), "Udfyld mindst ét felt")
@@ -292,11 +267,9 @@ class FindPatientIntegrationTest {
     fun `an invalid input is escaped when the form is re-rendered`() {
         val cookieHeader = loginCookieHeader()
         val form = FormBody.Builder().add("country", "DK").add("id.0", "<script>").build()
-        val req = Request.Builder()
-            .url("$baseUrl/find-patient/search")
-            .post(form)
-            .header("Cookie", cookieHeader)
-            .build()
+        val req =
+            Request.Builder().url("$baseUrl/find-patient?fragment=search").post(form).header("Cookie", cookieHeader)
+                .build()
         val resp = client.newCall(req).execute()
         val body = resp.body.string()
         assertContains(body, "&lt;script&gt;")
