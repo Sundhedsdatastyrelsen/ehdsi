@@ -1,0 +1,15 @@
+# Overlay for a demo on a laptop, with dummy patients and prescriptions: ./gradlew run --args="--profile=demo"
+# Unlike application-dev.toml it has no [openncp], so nothing needs the NCP stack. To dispense with the NCP stack, use
+# both: ./gradlew run --args="--profile=dev --profile=demo"
+
+[webapp]
+hotReloading = true
+
+# Dispensing on prescriptions. Dispensations are stored in data/portal.sqlite, and not sent anywhere yet.
+# The LMS files are downloaded from ftp.medicinpriser.dk to data/lms/ with the credentials in LMSFTP_USERNAME and
+# LMSFTP_PASSWORD (the same as the national connector's, available from colleagues). Without them, the LMS files
+# already in data/lms/ are used, and the portal doesn't start if there are none.
+# This is not in application-dev.toml, since ./gradlew run would then fail for everyone without the LMS files.
+[dispensation.lms.ftp]
+username = "${LMSFTP_USERNAME:-}"
+password = "${LMSFTP_PASSWORD:-}"

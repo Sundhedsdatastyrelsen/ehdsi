@@ -27,3 +27,10 @@ language = "en-GB"
 # via environment variables (VAULT_TRUSTSTORE_PATH, VAULT_TRUSTSTORE_PASSWORD) or
 # system properties (vault.truststore.path, vault.truststore.password).
 # If not specified, the default JVM truststore will be used.
+
+# [dispensation]
+# Dispensing on prescriptions, see Dispensations.Config. When missing, prescriptions can only be viewed.
+# It needs the LMS files, which are downloaded from ftp.medicinpriser.dk with these credentials (see LmsUpdater):
+# [dispensation.lms.ftp]
+# username = "${LMSFTP_USERNAME:-}"
+# password = "${LMSFTP_PASSWORD:-}"

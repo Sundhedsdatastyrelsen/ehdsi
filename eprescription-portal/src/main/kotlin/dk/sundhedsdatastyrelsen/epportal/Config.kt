@@ -3,6 +3,7 @@ package dk.sundhedsdatastyrelsen.epportal
 import com.sksamuel.hoplite.ConfigLoaderBuilder
 import com.sksamuel.hoplite.addPathSource
 import dk.sundhedsdatastyrelsen.epportal.app.AuthConfig
+import dk.sundhedsdatastyrelsen.epportal.app.Dispensations
 import dk.sundhedsdatastyrelsen.epportal.app.FindPatient
 import dk.sundhedsdatastyrelsen.epportal.app.WebApp
 import dk.sundhedsdatastyrelsen.epportal.cdadisplay.CdaDisplayTransformer
@@ -27,6 +28,8 @@ data class Config(
     val cdaDisplay: CdaDisplayTransformer.Config,
     /** If absent, use dummy data */
     val openncp: OpenNcp.Config? = null,
+    /** If absent, prescriptions can be viewed but not dispensed */
+    val dispensation: Dispensations.Config? = null,
 ) {
     companion object {
         /**
