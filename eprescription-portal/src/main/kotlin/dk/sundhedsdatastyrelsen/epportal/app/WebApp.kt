@@ -79,6 +79,8 @@ object WebApp {
         prescriptionDocuments: PrescriptionDocumentClient,
         cdaDisplay: CdaDisplayTransformer,
         clock: Clock,
+        /** Dispensing on prescriptions. If absent, prescriptions can only be viewed. */
+        dispensations: Dispensations.Services? = null,
     ): Javalin {
         val hotReloading = webAppConfig.hotReloading
         if (hotReloading) {
@@ -132,7 +134,12 @@ object WebApp {
 
             auth.registerRoutes(config.routes)
             FindPatient.registerRoutes(config.routes, auth, searchMasks, patientSearch, clock)
-            Prescriptions.registerRoutes(config.routes, auth, prescriptionList, prescriptionDocuments, cdaDisplay)
+            val dispensationFragments = dispensations?.let {
+                Dispensations.registerRoutes(config.routes, auth, prescriptionDocuments, it, clock)
+            }
+            Prescriptions.registerRoutes(
+                config.routes, auth, prescriptionList, prescriptionDocuments, cdaDisplay, dispensationFragments,
+            )
 
             // Serve the main index page (static)
             config.routes.get("/") { ctx ->
@@ -169,7 +176,11 @@ object WebApp {
             prescriptionDocuments = ncp ?: DummyPrescriptionDocumentClient(),
             cdaDisplay = CdaDisplayTransformer(config.cdaDisplay),
             clock = Clock.System,
+            dispensations = config.dispensation?.let(Dispensations::services),
         )
+        if (config.dispensation == null) {
+            log.warn("Dispensation is not configured. Prescriptions can only be viewed")
+        }
         app.start(config.webApp.port)
     }
 

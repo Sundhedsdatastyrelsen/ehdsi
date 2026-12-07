@@ -28,12 +28,20 @@ object Prescriptions {
         prescriptionList: PrescriptionListClient,
         documents: PrescriptionDocumentClient,
         cdaDisplay: CdaDisplayTransformer,
+        /** Shows the dispensation panel next to the prescription, and serves its fragments, see [Dispensations]. */
+        dispensation: Dispensations.Fragments? = null,
     ) {
-        val handlers = Handlers(auth, prescriptionList, documents, cdaDisplay)
+        val handlers = Handlers(auth, prescriptionList, documents, cdaDisplay, dispensation != null)
         // Responses contain patient data and should not be cached
         routes.before("/prescriptions*") { ctx -> ctx.header("Cache-Control", "no-store") }
         routes.get("/prescriptions", withHtmxFragments(handlers::list, "list" to handlers::listTable))
-        routes.get("/prescriptions/{documentId}", handlers::show)
+        routes.get(
+            "/prescriptions/{documentId}",
+            withHtmxFragments(handlers::show, *dispensation?.get.orEmpty().toTypedArray()),
+        )
+        if (dispensation != null) {
+            routes.post("/prescriptions/{documentId}", withHtmxFragments(null, *dispensation.post.toTypedArray()))
+        }
         routes.get("/prescriptions/{documentId}/display", handlers::display)
     }
 
@@ -42,6 +50,7 @@ object Prescriptions {
         private val prescriptionList: PrescriptionListClient,
         private val documents: PrescriptionDocumentClient,
         private val cdaDisplay: CdaDisplayTransformer,
+        private val dispensationEnabled: Boolean,
     ) {
         private val utcDateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ISO_INSTANT
 
@@ -167,6 +176,7 @@ object Prescriptions {
                     "patientRef" to patientRef,
                     "homeCommunityId" to homeCommunityId,
                     "repositoryUniqueId" to repositoryUniqueId,
+                    "dispensationEnabled" to dispensationEnabled,
                 ),
             )
         }
