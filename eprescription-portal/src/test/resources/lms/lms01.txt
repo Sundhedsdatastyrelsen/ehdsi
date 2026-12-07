@@ -1,0 +1,5 @@
+28100009555SPLMKEMADR00100065Kemadrin                      tabletter           TAB           5 mg                0000005000MG 267266272482 N04AA04OR        N      D                
+28100675575SPLMNATRIU00403295Natriumklorid "Baxter"        inf.v‘ske, opl›sningINFVSKO       9 mg/ml             0000009000MGM327725327725 B05BB01IV        N                       
+28103087599SPLMLOETTE00120044Loette 28                     filmovertrukne tabl.TABFILM       0,10+0,02 mg        0000000000   061800061800 G03AA07OR       GB  7814                 
+28105050912SPLMETINDR00128301Etindros 21                   filmovertrukne tabl.TABFILM       3+0,02 mg           0000000000   268774272971 G03AA12OR       GB  2158                 
+28105208513SPLMETINDR00228301Etindros 28                   filmovertrukne tabl.TABFILM       3+0,02 mg           0000000000   268774272971 G03AA12OR       GB  3847                 
