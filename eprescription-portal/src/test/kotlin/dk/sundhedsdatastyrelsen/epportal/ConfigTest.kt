@@ -1,7 +1,9 @@
 package dk.sundhedsdatastyrelsen.epportal
 
 import com.sksamuel.hoplite.ConfigException
+import com.sksamuel.hoplite.Secret
 import dk.sundhedsdatastyrelsen.epportal.app.AuthMode
+import dk.sundhedsdatastyrelsen.epportal.lms.LmsFtp
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -55,6 +57,12 @@ class ConfigTest {
     fun `env vars are read where referenced`(@TempDir dir: Path) {
         dir.writeBaseConfig(ismDirectory = "\${HOME}/ism")
         assertEquals(System.getenv("HOME") + "/ism", Config.load(dir = dir).findPatient.ismDirectory)
+    }
+
+    @Test
+    fun `the LMS FTP password isn't in the config as it is logged`() {
+        val ftp = LmsFtp.Config(username = "user", password = Secret("hunter2"))
+        assertFalse(ftp.toString().contains("hunter2"))
     }
 
     @Test

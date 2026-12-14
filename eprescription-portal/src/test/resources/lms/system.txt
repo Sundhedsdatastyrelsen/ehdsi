@@ -1,0 +1,8 @@
+0012.0 LMS-TAKST                               20250403                0133LMS.ZIP     202514
+10Grunddata l‘gemiddel          LMS01.txt   0100005
+10Grunddata pakning             LMS02.txt   0100005
+10Firmaliste                    LMS09.txt   0100004
+10ATC-kode-tekst                LMS12.txt   0100004
+10Emballage                     LMS14.txt   0100057
+10Enheder                       LMS15.txt   0100130
+10L‘gemiddelform-betegnelser    LMS22.txt   0100003

@@ -52,6 +52,9 @@ dependencies {
     implementation(libs.jdbi3.core)
     implementation(libs.flyway.core)
 
+    // LMS files from ftp.medicinpriser.dk
+    implementation(libs.commons.net)
+
     // Avoid CVEs:
     implementation(libs.bouncycastle.bcprov.jdk18on)
 
