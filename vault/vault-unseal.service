@@ -1,0 +1,11 @@
+[Unit]
+Description=Unseal the training Vault after boot
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=@DIR@/unseal.sh
+
+[Install]
+WantedBy=multi-user.target

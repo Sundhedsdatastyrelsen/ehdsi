@@ -22,14 +22,14 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEV_VM_USER }}@${{ secrets.DEV_VM_HOST }} << 'EOF'
             # 1. Go to the NCP folder
-            cd /var/ehdsi/NCP
+            cd /opt/ehdsi/NCP
 
             # 2. Log in to GitHub Container Registry
             echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
             # 3. Run the tsam synchronizer
-            docker compose run tsam-synchronizer
+            docker compose run --rm tsam-synchronizer
 
             # 4. Run the exporter
-            docker compose run tsam-exporter
+            docker compose run --rm tsam-exporter
           EOF

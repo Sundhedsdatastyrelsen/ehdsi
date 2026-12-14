@@ -1,0 +1,25 @@
+# Training Vault: holds the FSEU secrets (kv/fseu). Set up with ./setup.sh.
+name: vault
+
+services:
+  vault:
+    image: hashicorp/vault
+    container_name: vault
+    restart: unless-stopped
+    command: server
+    environment:
+      VAULT_ADDR: "http://127.0.0.1:8200"
+      # disable_mlock: mlock fails in some containers; acceptable for a dev Vault.
+      VAULT_LOCAL_CONFIG: >-
+        {"storage": {"file": {"path": "/vault/file"}},
+         "listener": [{"tcp": {"address": "0.0.0.0:8200", "tls_disable": true}}],
+         "ui": true, "disable_mlock": true}
+    ports:
+      # Docker bridge only, never a public interface. FSEU reaches it as
+      # host.docker.internal:8200; admins through an SSH tunnel.
+      - "172.17.0.1:8200:8200"
+    volumes:
+      - vault-data:/vault/file
+
+volumes:
+  vault-data:

@@ -26,13 +26,13 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.DEV_VM_USER }}@${{ secrets.DEV_VM_HOST }} << 'EOF'
             # 1. Clone or pull the latest changes from your repository
-            if [ -d "/var/ehdsi" ]; then
-              cd /var/ehdsi && git pull
+            if [ -d "/opt/ehdsi" ]; then
+              cd /opt/ehdsi && git pull
             else
-              git clone https://github.com/Sundhedsdatastyrelsen/ehdsi.git /var/ehdsi
+              git clone https://github.com/Sundhedsdatastyrelsen/ehdsi.git /opt/ehdsi
             fi
 
-            cd /var/ehdsi/national-connector
+            cd /opt/ehdsi/national-connector
 
             # 2. Log in to GitHub Container Registry
             echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
