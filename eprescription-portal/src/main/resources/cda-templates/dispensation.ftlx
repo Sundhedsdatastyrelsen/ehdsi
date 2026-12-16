@@ -1,0 +1,197 @@
+<#-- An eHDSI eDispensation document. See DispensationCda for the model. -->
+<#assign pkg = d.dispensed>
+<#assign p = d.pharmacy>
+<#macro pharmacyAddress>
+<addr>
+    <streetAddressLine>${p.streetAddress}</streetAddressLine>
+    <postalCode>${p.postalCode}</postalCode>
+    <city>${p.city}</city>
+    <country>DK</country>
+</addr>
+</#macro>
+<#macro dispenser>
+<assignedPerson classCode="PSN" determinerCode="INSTANCE">
+    <name>
+        <family>${dispenserFamilyName}</family>
+        <#list dispenserGivenNames as given>
+        <given>${given}</given>
+        </#list>
+    </name>
+</assignedPerson>
+<representedOrganization classCode="ORG" determinerCode="INSTANCE">
+    <id root="1.2.208.176.1.1" extension="${p.sorId}"/>
+    <name>${p.name}</name>
+    <telecom use="WP" value="tel:${p.phone}"/>
+    <@pharmacyAddress/>
+</representedOrganization>
+</#macro>
+<#macro sds>
+<id root="1.2.208.176"/>
+<name>Sundhedsdatastyrelsen</name>
+<telecom use="WP" value="tel:+4572216800"/>
+<addr>
+    <streetAddressLine>Ørestads Boulevard 5</streetAddressLine>
+    <city>København S</city>
+    <postalCode>2300</postalCode>
+    <country>DK</country>
+</addr>
+</#macro>
+<ClinicalDocument xmlns="urn:hl7-org:v3" xmlns:pharm="urn:hl7-org:pharm" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <typeId extension="POCD_HD000040" root="2.16.840.1.113883.1.3"/>
+    <templateId root="1.3.6.1.4.1.12559.11.10.1.3.1.1.2"/>
+    <id extension="${d.id}" root="${documentIdRoot}"/>
+    <code code="60593-1" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Medication dispensed.extended Document"/>
+    <title>eHDSI eDispensation ${d.id}</title>
+    <effectiveTime value="${time}"/>
+    <confidentialityCode code="N" codeSystem="2.16.840.1.113883.5.25" codeSystemName="Confidentiality" displayName="normal"/>
+    <languageCode code="da-DK"/>
+    <#-- The patient, as in the prescription -->
+    ${d.prescription.recordTargetXml?no_esc}
+    <author typeCode="AUT" contextControlCode="OP">
+        <functionCode code="2262" codeSystem="2.16.840.1.113883.2.9.6.2.7" codeSystemName="ISCO" displayName="Pharmacists"/>
+        <time value="${time}"/>
+        <assignedAuthor classCode="ASSIGNED">
+            <#-- TODO: The dispenser's id, when the portal has a real HCP identity -->
+            <id nullFlavor="NI"/>
+            <@pharmacyAddress/>
+            <telecom use="WP" value="tel:${p.phone}"/>
+            <@dispenser/>
+        </assignedAuthor>
+    </author>
+    <custodian typeCode="CST">
+        <assignedCustodian classCode="ASSIGNED">
+            <representedCustodianOrganization classCode="ORG" determinerCode="INSTANCE">
+                <@sds/>
+            </representedCustodianOrganization>
+        </assignedCustodian>
+    </custodian>
+    <legalAuthenticator contextControlCode="OP" typeCode="LA">
+        <time value="${time}"/>
+        <signatureCode code="S"/>
+        <assignedEntity classCode="ASSIGNED">
+            <id root="1.2.208.176"/>
+            <addr nullFlavor="NI"/>
+            <telecom nullFlavor="NI"/>
+            <assignedPerson nullFlavor="NI"/>
+            <representedOrganization classCode="ORG" determinerCode="INSTANCE">
+                <@sds/>
+            </representedOrganization>
+        </assignedEntity>
+    </legalAuthenticator>
+    <#-- The prescription that is dispensed -->
+    <inFulfillmentOf>
+        <order moodCode="RQO">
+            <id root="${d.prescription.prescriptionId.root}"<#if d.prescription.prescriptionId.extension??> extension="${d.prescription.prescriptionId.extension}"</#if>/>
+        </order>
+    </inFulfillmentOf>
+    <component>
+        <structuredBody classCode="DOCBODY">
+            <component typeCode="COMP">
+                <section classCode="DOCSECT" moodCode="EVN">
+                    <templateId root="1.3.6.1.4.1.12559.11.10.1.3.1.2.2"/>
+                    <id root="${documentIdRoot}" extension="${d.id}"/>
+                    <code code="60590-7" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Medication dispensed"/>
+                    <title>Dispensation</title>
+                    <text>
+                        <paragraph>${d.numberOfPackages} x ${pkg.description}</paragraph>
+                    </text>
+                    <entry typeCode="COMP">
+                        <supply classCode="SPLY" moodCode="EVN">
+                            <templateId root="1.3.6.1.4.1.12559.11.10.1.3.1.3.3"/>
+                            <templateId root="1.3.6.1.4.1.19376.1.5.3.1.4.7.3"/>
+                            <templateId root="2.16.840.1.113883.10.20.1.34"/>
+                            <id root="${documentIdRoot}" extension="${d.id}"/>
+                            <#-- The number of packages -->
+                            <quantity value="${d.numberOfPackages?c}" unit="1"/>
+                            <product>
+                                <manufacturedProduct classCode="MANU">
+                                    <templateId root="1.3.6.1.4.1.12559.11.10.1.3.1.3.29"/>
+                                    <manufacturedMaterial classCode="MMAT" determinerCode="KIND">
+                                        <templateId root="1.3.6.1.4.1.12559.11.10.1.3.1.3.30"/>
+                                        <#if pkg.drugId??>
+                                        <code code="${pkg.drugId}" codeSystem="1.2.208.176.3.1" codeSystemName="Lægemiddelstyrelsens DrugID"/>
+                                        <#else>
+                                        <code nullFlavor="UNK"/>
+                                        </#if>
+                                        <name>${pkg.name}</name>
+                                        <#if pkg.strengthText??>
+                                        <pharm:desc>${pkg.strengthText}</pharm:desc>
+                                        </#if>
+                                        <#if pkg.formCode??>
+                                        <pharm:formCode code="${pkg.formCode}" codeSystem="1.2.208.176.3.22" codeSystemName="LMS22"<#if pkg.formText??> displayName="${pkg.formText}"</#if>/>
+                                        <#else>
+                                        <pharm:formCode nullFlavor="UNK"/>
+                                        </#if>
+                                        <pharm:asContent classCode="CONT">
+                                            <#if !sizeValue??>
+                                            <pharm:quantity nullFlavor="UNK"/>
+                                            <#elseif sizeUcumUnit??>
+                                            <pharm:quantity unit="${sizeUcumUnit}" value="${sizeValue}"/>
+                                            <#else>
+                                            <pharm:quantity unit="1" value="${sizeValue}">
+                                                <#if pkg.sizeUnitText??>
+                                                <translation>
+                                                    <originalText>${pkg.sizeUnitText}</originalText>
+                                                </translation>
+                                                </#if>
+                                            </pharm:quantity>
+                                            </#if>
+                                            <pharm:containerPackagedProduct classCode="CONT" determinerCode="KIND">
+                                                <#if pkg.packageNumber??>
+                                                <pharm:code code="${pkg.packageNumber}" codeSystem="1.2.208.176.3.2" codeSystemName="Varenumre på lægemiddelpakninger"/>
+                                                <#else>
+                                                <pharm:code nullFlavor="UNK"/>
+                                                </#if>
+                                                <pharm:name>${pkg.description}</pharm:name>
+                                                <#if pkg.packagingCode??>
+                                                <pharm:formCode code="${pkg.packagingCode}" codeSystem="1.2.208.176.3.14" codeSystemName="LMS14"<#if pkg.packagingText??> displayName="${pkg.packagingText}"</#if>/>
+                                                <#else>
+                                                <pharm:formCode nullFlavor="UNK"/>
+                                                </#if>
+                                            </pharm:containerPackagedProduct>
+                                        </pharm:asContent>
+                                        <#if pkg.atcCode??>
+                                        <pharm:asSpecializedKind classCode="GRIC">
+                                            <pharm:generalizedMaterialKind classCode="MMAT" determinerCode="KIND">
+                                                <pharm:code code="${pkg.atcCode}" codeSystem="2.16.840.1.113883.6.73" codeSystemName="Anatomical Therapeutic Chemical"<#if pkg.atcText??> displayName="${pkg.atcText}"</#if>/>
+                                            </pharm:generalizedMaterialKind>
+                                        </pharm:asSpecializedKind>
+                                        </#if>
+                                    </manufacturedMaterial>
+                                    <#if pkg.manufacturer??>
+                                    <manufacturerOrganization classCode="ORG" determinerCode="INSTANCE">
+                                        <name>${pkg.manufacturer}</name>
+                                    </manufacturerOrganization>
+                                    </#if>
+                                </manufacturedProduct>
+                            </product>
+                            <performer typeCode="PRF">
+                                <time value="${time}"/>
+                                <assignedEntity classCode="ASSIGNED">
+                                    <id nullFlavor="NI"/>
+                                    <@pharmacyAddress/>
+                                    <telecom use="WP" value="tel:${p.phone}"/>
+                                    <@dispenser/>
+                                </assignedEntity>
+                            </performer>
+                            <#-- The prescribed item, as in the prescription -->
+                            <entryRelationship typeCode="REFR">
+                                <substanceAdministration classCode="SBADM" moodCode="INT">
+                                    <id root="${d.prescription.itemId.root}"<#if d.prescription.itemId.extension??> extension="${d.prescription.itemId.extension}"</#if>/>
+                                    ${d.prescription.consumableXml?no_esc}
+                                </substanceAdministration>
+                            </entryRelationship>
+                            <#if d.substituted>
+                            <entryRelationship typeCode="COMP">
+                                <act classCode="ACT" moodCode="EVN">
+                                    <code code="SUBST" codeSystem="2.16.840.1.113883.5.6" codeSystemName="ActClass" displayName="Substitution"/>
+                                </act>
+                            </entryRelationship>
+                            </#if>
+                        </supply>
+                    </entry>
+                </section>
+            </component>
+        </structuredBody>
+    </component>
+</ClinicalDocument>
