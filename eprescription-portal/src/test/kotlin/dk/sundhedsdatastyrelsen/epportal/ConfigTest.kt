@@ -60,6 +60,13 @@ class ConfigTest {
     }
 
     @Test
+    fun `the demo profile has dispensation, with LMS FTP credentials from env vars if they are set`() {
+        val ftp = Config.load(listOf("demo")).dispensation?.lms?.ftp
+        assertEquals(System.getenv("LMSFTP_USERNAME").orEmpty(), ftp?.username)
+        assertEquals(System.getenv("LMSFTP_PASSWORD").orEmpty(), ftp?.password?.value)
+    }
+
+    @Test
     fun `the LMS FTP password isn't in the config as it is logged`() {
         val ftp = LmsFtp.Config(username = "user", password = Secret("hunter2"))
         assertFalse(ftp.toString().contains("hunter2"))

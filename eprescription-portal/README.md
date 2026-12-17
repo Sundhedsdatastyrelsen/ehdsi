@@ -8,6 +8,18 @@ The portal is a minimal proof of concept. It will be used to test that we have w
 
 - `./gradlew run`
 
+## Dispensations
+
+A prescription can be dispensed from a panel next to it, see `docs/dispensation-design.md`. This is on when
+`[dispensation]` is configured, as it is in the `demo` profile. It needs the LMS files from ftp.medicinpriser.dk,
+which it downloads to `data/lms/` with the credentials in `LMSFTP_USERNAME` and `LMSFTP_PASSWORD` (the same as the
+national connector's, available from colleagues), and keeps up to date. Without the credentials it uses the files
+already in `data/lms/` and logs a warning; if there are none, it doesn't start. LMS data is not public, so never
+commit it.
+
+For a demo without the NCP stack, with dummy patients and prescriptions: `./gradlew run --args="--profile=demo"`.
+Dispensations are stored in `data/portal.sqlite` and are not sent anywhere yet.
+
 ## Configuration
 
 All config lives in `config/` and is loaded by `Config.load` (see `Config.kt`):
